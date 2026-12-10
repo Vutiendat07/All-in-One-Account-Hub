@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All-in-One Account Hub — Quản lý Tài khoản Tập trung</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen transition-colors duration-200" id="appBody">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200" id="topHeader">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight leading-tight">Account Hub All-in-One</h1>
+          <p class="text-xs text-slate-500" id="headerSubtitle">Quản lý tập trung YouTube, Facebook, TikTok, Gmail &amp; nhiều hơn nữa</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Xuất file sao lưu JSON">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Sao lưu JSON</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Xuất bảng tính CSV">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Xuất CSV</span>
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Nhập từ file JSON">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Nhập JSON</span>
+          <input type="file" id="inputImportJson" accept=".json" class="hidden" />
+        </label>
+        <button id="btnThemeToggle" type="button" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Đổi giao diện Sáng / Tối">
+          <i data-lucide="moon" class="w-4 h-4" id="themeIcon"></i>
+        </button>
+        <button id="btnAddAccount" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Thêm tài khoản</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Privacy Notice Banner -->
+    <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900" id="privacyBanner">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+        <span><strong>Dữ liệu lưu cục bộ trên trình duyệt của bạn:</strong> Thông tin không gửi lên máy chủ bên ngoài. Hãy dùng nút <em>Sao lưu JSON</em> định kỳ để giữ bản dự phòng.</span>
+      </div>
+      <button id="btnResetSample" type="button" class="text-emerald-700 hover:text-emerald-900 underline font-medium self-start sm:self-auto shrink-0 cursor-pointer">Khôi phục dữ liệu mẫu</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm kpi-card">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Tổng tài khoản</span>
+          <i data-lucide="users" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <div class="text-2xl font-bold" id="kpiTotal">0</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpiPlatforms">0 nền tảng</div>
+      </div>
+
+      <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm kpi-card">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Bảo mật 2FA</span>
+          <i data-lucide="lock" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-emerald-600" id="kpi2fa">0%</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi2faDetail">0/0 đã bật 2FA</div>
+      </div>
+
+      <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm kpi-card">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Cần tăng bảo mật</span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="text-2xl font-bold text-amber-600" id="kpiNeedsAttention">0</div>
+        <div class="text-xs text-slate-500 mt-1">Chưa bật xác thực 2 bước</div>
+      </div>
+
+      <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm kpi-card">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Nhóm quản lý</span>
+          <i data-lucide="briefcase" class="w-4 h-4 text-violet-500"></i>
+        </div>
+        <div class="text-2xl font-bold" id="kpiWorkspaces">0</div>
+        <div class="text-xs text-slate-500 mt-1">Không gian làm việc</div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm space-y-4" id="filterPanel">
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Tìm theo tên kênh, email, @handle, hoặc ghi chú..." class="w-full pl-9 pr-9 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="Xóa tìm kiếm">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+          <select id="workspaceFilter" class="px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="all">Tất cả nhóm</option>
+            <option value="Cá nhân">Cá nhân</option>
+            <option value="Công việc">Công việc</option>
+            <option value="Sáng tạo nội dung">Sáng tạo nội dung</option>
+            <option value="Kinh doanh">Kinh doanh</option>
+          </select>
+
+          <select id="securityFilter" class="px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="all">Mọi trạng thái 2FA</option>
+            <option value="2fa_on">Đã bật 2FA</option>
+            <option value="2fa_off">Chưa bật 2FA</option>
+          </select>
+
+          <div class="flex rounded-lg border border-slate-200 overflow-hidden shrink-0">
+            <button id="btnViewGrid" type="button" class="px-2.5 py-2 bg-indigo-50 text-indigo-600 text-xs font-medium cursor-pointer" title="Dạng thẻ">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+            <button id="btnViewTable" type="button" class="px-2.5 py-2 bg-white text-slate-500 hover:bg-slate-50 text-xs font-medium cursor-pointer" title="Dạng bảng">
+              <i data-lucide="list" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="platformPills"></div>
+    </section>
+
+    <!-- Accounts Container -->
+    <section id="accountsContainer"></section>
+  </main>
+
+  <!-- Add / Edit Account Modal -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto modal-surface">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 sticky top-0 bg-white modal-surface z-10">
+        <h2 class="text-base font-bold" id="modalTitle">Thêm tài khoản mới</h2>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="accountForm" class="p-5 space-y-4">
+        <input type="hidden" id="fieldId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldPlatform" class="block text-xs font-semibold text-slate-700 mb-1">Nền tảng *</label>
+            <select id="fieldPlatform" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="YouTube">YouTube</option>
+              <option value="Facebook">Facebook</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Gmail">Gmail</option>
+              <option value="Instagram">Instagram</option>
+              <option value="X / Twitter">X / Twitter</option>
+              <option value="Shopee / TMĐT">Shopee / TMĐT</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldWorkspace" class="block text-xs font-semibold text-slate-700 mb-1">Nhóm quản lý</label>
+            <select id="fieldWorkspace" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Cá nhân">Cá nhân</option>
+              <option value="Công việc">Công việc</option>
+              <option value="Sáng tạo nội dung">Sáng tạo nội dung</option>
+              <option value="Kinh doanh">Kinh doanh</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldName" class="block text-xs font-semibold text-slate-700 mb-1">Tên tài khoản / Tên kênh *</label>
+          <input id="fieldName" type="text" required placeholder="VD: Kênh YouTube Review Công Nghệ" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldHandle" class="block text-xs font-semibold text-slate-700 mb-1">Username / @Handle</label>
+            <input id="fieldHandle" type="text" placeholder="VD: @techreviewvn" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="fieldEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email / SĐT đăng nhập *</label>
+            <input id="fieldEmail" type="text" required placeholder="VD: contact@gmail.com" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="fieldPassword" class="block text-xs font-semibold text-slate-700">Mật khẩu / Mã gợi nhớ</label>
+            <button id="btnGenPass" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Tạo mật khẩu mạnh</span>
+            </button>
+          </div>
+          <div class="relative">
+            <input id="fieldPassword" type="password" placeholder="Nhập mật khẩu hoặc gợi ý..." class="w-full pl-3 pr-10 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnToggleFormPass" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="Hiện / Ẩn">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldUrl" class="block text-xs font-semibold text-slate-700 mb-1">Đường dẫn mở nhanh (URL)</label>
+          <input id="fieldUrl" type="url" placeholder="https://studio.youtube.com" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="fieldNotes" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú (Email khôi phục, mục đích...)</label>
+          <textarea id="fieldNotes" rows="2" placeholder="VD: Dùng số 09xx... để nhận OTP, liên kết ví Momo..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+          <input id="field2fa" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+          <div>
+            <div class="text-xs font-semibold text-slate-800">Đã bật xác thực 2 bước (2FA / Passkey)</div>
+            <div class="text-[11px] text-slate-500">Đánh dấu nếu tài khoản này đã được bảo vệ thêm lớp OTP hoặc Authenticator</div>
+          </div>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button id="btnCancelModal" type="button" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer">Lưu tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4 modal-surface">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold">Xóa tài khoản này?</h3>
+          <p class="text-xs text-slate-500 mt-1" id="deleteModalText">Bạn chắc chắn muốn xóa tài khoản khỏi danh sách? Hành động này không thể hoàn tác.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelDelete" type="button" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">Hủy</button>
+        <button id="btnConfirmDelete" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Xóa ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage">Đã sao chép!</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'all_in_one_account_hub_v1';
+    const THEME_KEY = 'all_in_one_theme_v1';
+
+    const PLATFORM_META = {
+      'YouTube': { color: 'bg-red-100 text-red-700 border-red-200', icon: 'youtube', defaultUrl: 'https://studio.youtube.com' },
+      'Facebook': { color: 'bg-blue-100 text-blue-700 border-blue-200', icon: 'facebook', defaultUrl: 'https://www.facebook.com' },
+      'TikTok': { color: 'bg-slate-900 text-white border-slate-800', icon: 'music-2', defaultUrl: 'https://www.tiktok.com' },
+      'Gmail': { color: 'bg-amber-100 text-amber-800 border-amber-200', icon: 'mail', defaultUrl: 'https://mail.google.com' },
+      'Instagram': { color: 'bg-pink-100 text-pink-700 border-pink-200', icon: 'instagram', defaultUrl: 'https://www.instagram.com' },
+      'X / Twitter': { color: 'bg-sky-100 text-sky-700 border-sky-200', icon: 'at-sign', defaultUrl: 'https://x.com' },
+      'Shopee / TMĐT': { color: 'bg-orange-100 text-orange-700 border-orange-200', icon: 'shopping-bag', defaultUrl: 'https://banhang.shopee.vn' },
+      'Khác': { color: 'bg-violet-100 text-violet-700 border-violet-200', icon: 'globe', defaultUrl: 'https://' }
+    };
+
+    const SAMPLE_ACCOUNTS = [
+      {
+        id: 'acc_1',
+        platform: 'YouTube',
+        name: 'Kênh YouTube Chính (Vlog & Tech)',
+        handle: '@minhvu.tech',
+        email: 'minhvu.studio@gmail.com',
+        password: 'Yt#Studio2026!Strong',
+        url: 'https://studio.youtube.com',
+        workspace: 'Sáng tạo nội dung',
+        has2fa: true,
+        notes: 'Đã bật kiếm tiền, liên kết AdSense qua Gmail chính.'
+      },
+      {
+        id: 'acc_2',
+        platform: 'Facebook',
+        name: 'Fanpage Bán Hàng & Cộng Đồng',
+        handle: 'fb.com/minhvu.store',
+        email: 'minhvu.business@gmail.com',
+        password: 'Fb@Page2026Secure',
+        url: 'https://business.facebook.com',
+        workspace: 'Kinh doanh',
+        has2fa: true,
+        notes: 'Quản trị viên chính trong Business Suite.'
+      },
+      {
+        id: 'acc_3',
+        platform: 'TikTok',
+        name: 'TikTok Shop & Video Ngắn',
+        handle: '@minhvushop.vn',
+        email: '0904123456',
+        password: 'TikTok!Shop9921',
+        url: 'https://www.tiktok.com/tiktokstudio',
+        workspace: 'Kinh doanh',
+        has2fa: false,
+        notes: 'Cần bật thêm xác thực 2 bước qua ứng dụng Authenticator.'
+      },
+      {
+        id: 'acc_4',
+        platform: 'Gmail',
+        name: 'Gmail Cá Nhân Chính',
+        handle: 'minhvu.personal',
+        email: 'minhvu.personal@gmail.com',
+        password: 'Gm#Personal2026Pass',
+        url: 'https://mail.google.com',
+        workspace: 'Cá nhân',
+        has2fa: true,
+        notes: 'Email gốc dùng để khôi phục các tài khoản khác & Google Drive.'
+      },
+      {
+        id: 'acc_5',
+        platform: 'Gmail',
+        name: 'Gmail Công Việc & Hợp Đồng',
+        handle: 'minhvu.work',
+        email: 'minhvu.work@gmail.com',
+        password: 'Work$Mail2026Key',
+        url: 'https://mail.google.com/mail/u/1/',
+        workspace: 'Công việc',
+        has2fa: true,
+        notes: 'Nhận hóa đơn, liên hệ đối tác và nhãn hàng.'
+      },
+      {
+        id: 'acc_6',
+        platform: 'Facebook',
+        name: 'Facebook Cá Nhân',
+        handle: 'fb.com/minhvu.hp',
+        email: 'minhvu.personal@gmail.com',
+        password: 'FbPersonal#8812',
+        url: 'https://www.facebook.com',
+        workspace: 'Cá nhân',
+        has2fa: false,
+        notes: 'Tài khoản cá nhân, giữ tương tác bạn bè và gia đình.'
+      }
+    ];
+
+    let state = {
+      accounts: [],
+      search: '',
+      platform: 'all',
+      workspace: 'all',
+      security: 'all',
+      viewMode: 'grid',
+      revealedPasswords: {},
+      darkMode: false,
+      deleteTargetId: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.accounts = parsed;
+          } else {
+            state.accounts = [...SAMPLE_ACCOUNTS];
+          }
+        } else {
+          state.accounts = [...SAMPLE_ACCOUNTS];
+        }
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark') {
+          state.darkMode = true;
+        }
+      } catch (e) {
+        state.accounts = [...SAMPLE_ACCOUNTS];
+      }
+    }
+
+    function saveAccounts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.accounts));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function copyText(text, label) {
+      if (!text) {
+        showToast('Không có dữ liệu để sao chép');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Đã sao chép ' + label);
+        }).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép ' + label);
+      } catch (e) {
+        showToast('Không thể sao chép tự động');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFilteredAccounts() {
+      const q = state.search.trim().toLowerCase();
+      return state.accounts.filter(acc => {
+        if (state.platform !== 'all' && acc.platform !== state.platform) return false;
+        if (state.workspace !== 'all' && acc.workspace !== state.workspace) return false;
+        if (state.security === '2fa_on' && !acc.has2fa) return false;
+        if (state.security === '2fa_off' && acc.has2fa) return false;
+        if (q) {
+          const hay = [acc.platform, acc.name, acc.handle, acc.email, acc.workspace, acc.notes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderKpis() {
+      const total = state.accounts.length;
+      const platforms = new Set(state.accounts.map(a => a.platform)).size;
+      const with2fa = state.accounts.filter(a => a.has2fa).length;
+      const without2fa = total - with2fa;
+      const pct = total > 0 ? Math.round((with2fa / total) * 100) : 0;
+      const workspaces = new Set(state.accounts.map(a => a.workspace).filter(Boolean)).size;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiPlatforms').textContent = platforms + ' nền tảng';
+      document.getElementById('kpi2fa').textContent = pct + '%';
+      document.getElementById('kpi2faDetail').textContent = with2fa + '/' + total + ' đã bật 2FA';
+      document.getElementById('kpiNeedsAttention').textContent = without2fa;
+      document.getElementById('kpiWorkspaces').textContent = workspaces;
+    }
+
+    function renderPlatformPills() {
+      const counts = { all: state.accounts.length };
+      state.accounts.forEach(a => {
+        counts[a.platform] = (counts[a.platform] || 0) + 1;
+      });
+
+      const order = ['all', 'YouTube', 'Facebook', 'TikTok', 'Gmail', 'Instagram', 'X / Twitter', 'Shopee / TMĐT', 'Khác'];
+      const container = document.getElementById('platformPills');
+      container.innerHTML = order
+        .filter(p => p === 'all' || counts[p] > 0)
+        .map(p => {
+          const active = state.platform === p;
+          const label = p === 'all' ? 'Tất cả' : p;
+          const baseCls = active
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : (state.darkMode ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200');
+          return `<button type="button" data-platform-pill="${escapeHtml(p)}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${baseCls}">
+            <span>${escapeHtml(label)}</span>
+            <span class="opacity-75">(${counts[p] || 0})</span>
+          </button>`;
+        }).join('');
+    }
+
+    function renderAccounts() {
+      const list = getFilteredAccounts();
+      const container = document.getElementById('accountsContainer');
+
+      if (list.length === 0) {
+        const emptyCardCls = state.darkMode ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-600';
+        container.innerHTML = `
+          <div class="rounded-2xl border p-10 text-center space-y-3 ${emptyCardCls}">
+            <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto">
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold">Không tìm thấy tài khoản phù hợp</h3>
+            <p class="text-xs opacity-75">Thử đổi từ khóa tìm kiếm, bỏ bộ lọc, hoặc thêm tài khoản mới vào danh sách.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (state.viewMode === 'table') {
+        const tblBg = state.darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200';
+        const theadBg = state.darkMode ? 'bg-slate-900/60 text-slate-400 border-slate-700' : 'bg-slate-50 text-slate-500 border-slate-200';
+        const rowBorder = state.darkMode ? 'border-slate-700 hover:bg-slate-700/40' : 'border-slate-100 hover:bg-slate-50';
+
+        container.innerHTML = `
+          <div class="rounded-xl border shadow-sm overflow-x-auto ${tblBg}">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b text-xs uppercase tracking-wider ${theadBg}">
+                  <th class="py-3 px-4">Nền tảng &amp; Tên</th>
+                  <th class="py-3 px-4">Email / SĐT</th>
+                  <th class="py-3 px-4">Mật khẩu</th>
+                  <th class="py-3 px-4">Nhóm &amp; 2FA</th>
+                  <th class="py-3 px-4 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(acc => {
+                  const meta = PLATFORM_META[acc.platform] || PLATFORM_META['Khác'];
+                  const isRevealed = !!state.revealedPasswords[acc.id];
+                  const passDisplay = acc.password ? (isRevealed ? escapeHtml(acc.password) : '••••••••••••') : '<span class="text-slate-400 italic">Chưa lưu</span>';
+                  return `
+                    <tr class="border-b last:border-0 transition ${rowBorder}">
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-2.5">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${meta.color}">
+                            <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+                            ${escapeHtml(acc.platform)}
+                          </span>
+                          <div>
+                            <div class="font-semibold">${escapeHtml(acc.name)}</div>
+                            ${acc.handle ? `<div class="text-xs text-slate-500">${escapeHtml(acc.handle)}</div>` : ''}
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs font-mono">${escapeHtml(acc.email)}</span>
+                          <button type="button" data-copy="${escapeHtml(acc.email)}" data-copy-label="Email/SĐT" class="p-1 rounded hover:bg-slate-200/60 text-slate-400 hover:text-indigo-600 cursor-pointer" title="Sao chép">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs font-mono">${passDisplay}</span>
+                          ${acc.password ? `
+                            <button type="button" data-toggle-pass="${acc.id}" class="p-1 rounded hover:bg-slate-200/60 text-slate-400 hover:text-indigo-600 cursor-pointer" title="Hiện / Ẩn">
+                              <i data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" data-copy="${escapeHtml(acc.password)}" data-copy-label="Mật khẩu" class="p-1 rounded hover:bg-slate-200/60 text-slate-400 hover:text-indigo-600 cursor-pointer" title="Sao chép">
+                              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                          ` : ''}
+                        </div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700">${escapeHtml(acc.workspace)}</span>
+                          ${acc.has2fa
+                            ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-700 font-medium">2FA Bật</span>'
+                            : '<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-700 font-medium">Chưa 2FA</span>'}
+                        </div>
+                      </td>
+                      <td class="py-3 px-4 text-right">
+                        <div class="inline-flex items-center gap-1">
+                          ${acc.url ? `<a href="${escapeHtml(acc.url)}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50" title="Mở nhanh"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
+                          <button type="button" data-edit="${acc.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-600 cursor-pointer" title="Sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          <button type="button" data-delete="${acc.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        const cardCls = state.darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200';
+        const subBoxCls = state.darkMode ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-100';
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${list.map(acc => {
+              const meta = PLATFORM_META[acc.platform] || PLATFORM_META['Khác'];
+              const isRevealed = !!state.revealedPasswords[acc.id];
+              const passText = acc.password ? (isRevealed ? escapeHtml(acc.password) : '••••••••••••') : 'Chưa lưu mật khẩu';
+              return `
+                <article class="rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 transition hover:shadow-md ${cardCls}">
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${meta.color}">
+                        <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+                        ${escapeHtml(acc.platform)}
+                      </span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${acc.has2fa ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                          ${acc.has2fa ? '2FA Bật' : 'Chưa 2FA'}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] ${state.darkMode ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600'}">
+                          ${escapeHtml(acc.workspace)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 class="font-bold text-base leading-snug">${escapeHtml(acc.name)}</h3>
+                      ${acc.handle ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(acc.handle)}</p>` : ''}
+                    </div>
+
+                    <div class="rounded-xl border p-3 space-y-2 text-xs ${subBoxCls}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-500 shrink-0">Đăng nhập:</span>
+                        <div class="flex items-center gap-1 min-w-0">
+                          <span class="font-mono truncate font-medium">${escapeHtml(acc.email)}</span>
+                          <button type="button" data-copy="${escapeHtml(acc.email)}" data-copy-label="tài khoản" class="p-1 rounded hover:bg-slate-200/70 text-slate-400 hover:text-indigo-600 shrink-0 cursor-pointer" title="Sao chép tài khoản">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-500 shrink-0">Mật khẩu:</span>
+                        <div class="flex items-center gap-1 min-w-0">
+                          <span class="font-mono truncate ${acc.password ? '' : 'italic text-slate-400'}">${passText}</span>
+                          ${acc.password ? `
+                            <button type="button" data-toggle-pass="${acc.id}" class="p-1 rounded hover:bg-slate-200/70 text-slate-400 hover:text-indigo-600 shrink-0 cursor-pointer" title="Hiện / Ẩn mật khẩu">
+                              <i data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" data-copy="${escapeHtml(acc.password)}" data-copy-label="mật khẩu" class="p-1 rounded hover:bg-slate-200/70 text-slate-400 hover:text-indigo-600 shrink-0 cursor-pointer" title="Sao chép mật khẩu">
+                              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                          ` : ''}
+                        </div>
+                      </div>
+                    </div>
+
+                    ${acc.notes ? `<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(acc.notes)}</p>` : ''}
+                  </div>
+
+                  <div class="flex items-center justify-between pt-2 border-t ${state.darkMode ? 'border-slate-700' : 'border-slate-100'}">
+                    ${acc.url ? `
+                      <a href="${escapeHtml(acc.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+                        <span>Mở nhanh</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                      </a>
+                    ` : '<span class="text-xs text-slate-400">Chưa gắn link</span>'}
+
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-edit="${acc.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 cursor-pointer">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Sửa</span>
+                      </button>
+                      <button type="button" data-delete="${acc.id}" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer" title="Xóa tài khoản">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    function applyTheme() {
+      const body = document.getElementById('appBody');
+      const header = document.getElementById('topHeader');
+      const filterPanel = document.getElementById('filterPanel');
+      const themeIcon = document.getElementById('themeIcon');
+
+      if (state.darkMode) {
+        body.className = 'bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200';
+        header.className = 'sticky top-0 z-30 bg-slate-900/90 backdrop-blur border-b border-slate-800';
+        filterPanel.className = 'rounded-xl bg-slate-900 border border-slate-800 p-4 shadow-sm space-y-4';
+        document.querySelectorAll('.kpi-card').forEach(el => {
+          el.className = 'rounded-xl bg-slate-900 border border-slate-800 p-4 shadow-sm kpi-card';
+        });
+        themeIcon.setAttribute('data-lucide', 'sun');
+      } else {
+        body.className = 'bg-slate-50 text-slate-900 min-h-screen transition-colors duration-200';
+        header.className = 'sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200';
+        filterPanel.className = 'rounded-xl bg-white border border-slate-200 p-4 shadow-sm space-y-4';
+        document.querySelectorAll('.kpi-card').forEach(el => {
+          el.className = 'rounded-xl bg-white border border-slate-200 p-4 shadow-sm kpi-card';
+        });
+        themeIcon.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderPlatformPills();
+      renderAccounts();
+    }
+
+    function openAccountModal(account) {
+      const modal = document.getElementById('accountModal');
+      const title = document.getElementById('modalTitle');
+      const form = document.getElementById('accountForm');
+      form.reset();
+
+      if (account) {
+        title.textContent = 'Chỉnh sửa tài khoản';
+        document.getElementById('fieldId').value = account.id;
+        document.getElementById('fieldPlatform').value = account.platform;
+        document.getElementById('fieldWorkspace').value = account.workspace || 'Cá nhân';
+        document.getElementById('fieldName').value = account.name;
+        document.getElementById('fieldHandle').value = account.handle || '';
+        document.getElementById('fieldEmail').value = account.email;
+        document.getElementById('fieldPassword').value = account.password || '';
+        document.getElementById('fieldUrl').value = account.url || '';
+        document.getElementById('fieldNotes').value = account.notes || '';
+        document.getElementById('field2fa').checked = !!account.has2fa;
+      } else {
+        title.textContent = 'Thêm tài khoản mới';
+        document.getElementById('fieldId').value = '';
+        document.getElementById('fieldPlatform').value = 'YouTube';
+        document.getElementById('fieldUrl').value = PLATFORM_META['YouTube'].defaultUrl;
+      }
+      document.getElementById('fieldPassword').type = 'password';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAccountModal() {
+      const modal = document.getElementById('accountModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDeleteModal(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      state.deleteTargetId = id;
+      document.getElementById('deleteModalText').textContent = `Bạn chắc chắn muốn xóa "${acc.name}" (${acc.platform}) khỏi danh sách?`;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      state.deleteTargetId = null;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function generateStrongPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+      let out = '';
+      for (let i = 0; i < 16; i++) {
+        out += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const input = document.getElementById('fieldPassword');
+      input.value = out;
+      input.type = 'text';
+      showToast('Đã tạo mật khẩu ngẫu nhiên mạnh');
+    }
+
+    function bindEvents() {
+      document.getElementById('btnAddAccount').addEventListener('click', () => openAccountModal(null));
+      document.getElementById('btnCloseModal').addEventListener('click', closeAccountModal);
+      document.getElementById('btnCancelModal').addEventListener('click', closeAccountModal);
+      document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
+
+      document.getElementById('fieldPlatform').addEventListener('change', (e) => {
+        if (!document.getElementById('fieldId').value) {
+          const meta = PLATFORM_META[e.target.value];
+          if (meta) document.getElementById('fieldUrl').value = meta.defaultUrl;
+        }
+      });
+
+      document.getElementById('btnGenPass').addEventListener('click', generateStrongPassword);
+      document.getElementById('btnToggleFormPass').addEventListener('click', () => {
+        const inp = document.getElementById('fieldPassword');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('accountForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('fieldId').value;
+        const payload = {
+          id: id || 'acc_' + Date.now(),
+          platform: document.getElementById('fieldPlatform').value,
+          workspace: document.getElementById('fieldWorkspace').value,
+          name: document.getElementById('fieldName').value.trim(),
+          handle: document.getElementById('fieldHandle').value.trim(),
+          email: document.getElementById('fieldEmail').value.trim(),
+          password: document.getElementById('fieldPassword').value,
+          url: document.getElementById('fieldUrl').value.trim(),
+          notes: document.getElementById('fieldNotes').value.trim(),
+          has2fa: document.getElementById('field2fa').checked
+        };
+
+        if (id) {
+          const idx = state.accounts.findIndex(a => a.id === id);
+          if (idx !== -1) state.accounts[idx] = payload;
+          showToast('Đã cập nhật tài khoản');
+        } else {
+          state.accounts.unshift(payload);
+          showToast('Đã thêm tài khoản mới');
+        }
+        saveAccounts();
+        closeAccountModal();
+        renderAll();
+      });
+
+      document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+        if (state.deleteTargetId) {
+          state.accounts = state.accounts.filter(a => a.id !== state.deleteTargetId);
+          saveAccounts();
+          closeDeleteModal();
+          renderAll();
+          showToast('Đã xóa tài khoản');
+        }
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        btnClearSearch.classList.toggle('hidden', !state.search);
+        renderAccounts();
+      });
+      btnClearSearch.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        btnClearSearch.classList.add('hidden');
+        renderAccounts();
+      });
+
+      document.getElementById('workspaceFilter').addEventListener('change', (e) => {
+        state.workspace = e.target.value;
+        renderAccounts();
+      });
+      document.getElementById('securityFilter').addEventListener('change', (e) => {
+        state.security = e.target.value;
+        renderAccounts();
+      });
+
+      document.getElementById('btnViewGrid').addEventListener('click', () => {
+        state.viewMode = 'grid';
+        document.getElementById('btnViewGrid').className = 'px-2.5 py-2 bg-indigo-50 text-indigo-600 text-xs font-medium cursor-pointer';
+        document.getElementById('btnViewTable').className = 'px-2.5 py-2 bg-white text-slate-500 hover:bg-slate-50 text-xs font-medium cursor-pointer';
+        renderAccounts();
+      });
+      document.getElementById('btnViewTable').addEventListener('click', () => {
+        state.viewMode = 'table';
+        document.getElementById('btnViewTable').className = 'px-2.5 py-2 bg-indigo-50 text-indigo-600 text-xs font-medium cursor-pointer';
+        document.getElementById('btnViewGrid').className = 'px-2.5 py-2 bg-white text-slate-500 hover:bg-slate-50 text-xs font-medium cursor-pointer';
+        renderAccounts();
+      });
+
+      document.getElementById('platformPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-platform-pill]');
+        if (!btn) return;
+        state.platform = btn.getAttribute('data-platform-pill');
+        renderPlatformPills();
+        renderAccounts();
+      });
+
+      document.getElementById('accountsContainer').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy]');
+        if (copyBtn) {
+          copyText(copyBtn.getAttribute('data-copy'), copyBtn.getAttribute('data-copy-label') || 'thông tin');
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-toggle-pass]');
+        if (toggleBtn) {
+          const id = toggleBtn.getAttribute('data-toggle-pass');
+          state.revealedPasswords[id] = !state.revealedPasswords[id];
+          renderAccounts();
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit]');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit');
+          const acc = state.accounts.find(a => a.id === id);
+          if (acc) openAccountModal(acc);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete]');
+        if (delBtn) {
+          openDeleteModal(delBtn.getAttribute('data-delete'));
+        }
+      });
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        try {
+          localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light');
+        } catch (e) {}
+        applyTheme();
+        renderAll();
+      });
+
+      document.getElementById('btnResetSample').addEventListener('click', () => {
+        state.accounts = [...SAMPLE_ACCOUNTS];
+        state.platform = 'all';
+        state.workspace = 'all';
+        state.security = 'all';
+        state.search = '';
+        searchInput.value = '';
+        saveAccounts();
+        renderAll();
+        showToast('Đã khôi phục dữ liệu mẫu');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.accounts, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tai-khoan-all-in-one.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống file sao lưu JSON');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const headers = ['Nền tảng', 'Tên tài khoản', 'Handle', 'Email/SĐT', 'Nhóm', '2FA', 'URL', 'Ghi chú'];
+        const rows = state.accounts.map(a => [
+          a.platform, a.name, a.handle, a.email, a.workspace, a.has2fa ? 'Có' : 'Chưa', a.url, a.notes
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tai-khoan-all-in-one.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất bảng tính CSV');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed)) {
+              state.accounts = parsed;
+              saveAccounts();
+              renderAll();
+              showToast('Đã nhập ' + parsed.length + ' tài khoản thành công');
+            } else {
+              showToast('File JSON không đúng định dạng danh sách');
+            }
+          } catch (err) {
+            showToast('Không đọc được file JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      applyTheme();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
