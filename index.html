@@ -51,6 +51,11 @@
           <span class="hidden sm:inline">Nhập JSON</span>
           <input type="file" id="inputImportJson" accept=".json" class="hidden" />
         </label>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition cursor-pointer" title="Nhập file CSV từ Cốc Cốc, Chrome, Safari">
+          <i data-lucide="file-up" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Nhập CSV</span>
+          <input type="file" id="inputImportCsv" accept=".csv" class="hidden" />
+        </label>
         <button id="btnThemeToggle" type="button" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Đổi giao diện Sáng / Tối">
           <i data-lucide="moon" class="w-4 h-4" id="themeIcon"></i>
         </button>
@@ -69,7 +74,10 @@
         <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
         <span><strong>Dữ liệu lưu cục bộ trên trình duyệt của bạn:</strong> Thông tin không gửi lên máy chủ bên ngoài. Hãy dùng nút <em>Sao lưu JSON</em> định kỳ để giữ bản dự phòng.</span>
       </div>
-      <button id="btnResetSample" type="button" class="text-emerald-700 hover:text-emerald-900 underline font-medium self-start sm:self-auto shrink-0 cursor-pointer">Khôi phục dữ liệu mẫu</button>
+      <div class="flex items-center gap-3 self-start sm:self-auto shrink-0">
+        <button id="btnClearAll" type="button" class="text-rose-700 hover:text-rose-900 underline font-medium cursor-pointer">Xóa tất cả</button>
+        <button id="btnResetSample" type="button" class="text-emerald-700 hover:text-emerald-900 underline font-medium cursor-pointer">Khôi phục dữ liệu mẫu</button>
+      </div>
     </div>
 
     <!-- KPI Cards -->
@@ -268,6 +276,45 @@
       <div class="flex justify-end gap-2">
         <button id="btnCancelDelete" type="button" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">Hủy</button>
         <button id="btnConfirmDelete" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Xóa ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Confirmation Modal -->
+  <div id="clearAllModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4 modal-surface">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold">Xóa toàn bộ danh sách?</h3>
+          <p class="text-xs text-slate-500 mt-1">Tất cả tài khoản hiện tại (kể cả dữ liệu mẫu) sẽ bị xóa sạch để bạn nhập dữ liệu mới.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelClearAll" type="button" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">Hủy</button>
+        <button id="btnConfirmClearAll" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Xóa sạch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Import Mode Modal -->
+  <div id="csvImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 space-y-4 modal-surface">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+          <i data-lucide="file-up" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold">Nhập từ tệp CSV trình duyệt</h3>
+          <p class="text-xs text-slate-500 mt-1" id="csvImportSummary">Tìm thấy 0 tài khoản trong tệp CSV. Bạn muốn xử lý như thế nào?</p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row justify-end gap-2">
+        <button id="btnCancelCsvImport" type="button" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">Hủy</button>
+        <button id="btnCsvAppend" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer">Gộp thêm vào danh sách</button>
+        <button id="btnCsvReplace" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Thay thế toàn bộ</button>
       </div>
     </div>
   </div>
@@ -974,6 +1021,179 @@
         a.click();
         URL.revokeObjectURL(url);
         showToast('Đã xuất bảng tính CSV');
+      });
+
+      let pendingCsvAccounts = [];
+
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [];
+        let cur = '';
+        let inQuotes = false;
+        const clean = text.replace(/^\uFEFF/, '');
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cur);
+              cur = '';
+            } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+              if (ch === '\r') i++;
+              row.push(cur);
+              if (row.some(c => c.trim() !== '')) rows.push(row);
+              row = [];
+              cur = '';
+            } else if (ch === '\r') {
+              row.push(cur);
+              if (row.some(c => c.trim() !== '')) rows.push(row);
+              row = [];
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        if (cur.length > 0 || row.length > 0) {
+          row.push(cur);
+          if (row.some(c => c.trim() !== '')) rows.push(row);
+        }
+        return rows;
+      }
+
+      function detectPlatform(name, url) {
+        const hay = ((name || '') + ' ' + (url || '')).toLowerCase();
+        if (hay.includes('youtube')) return 'YouTube';
+        if (hay.includes('facebook') || hay.includes('fb.com')) return 'Facebook';
+        if (hay.includes('tiktok')) return 'TikTok';
+        if (hay.includes('gmail') || hay.includes('mail.google') || hay.includes('accounts.google')) return 'Gmail';
+        if (hay.includes('instagram')) return 'Instagram';
+        if (hay.includes('twitter') || hay.includes('x.com')) return 'X / Twitter';
+        if (hay.includes('shopee')) return 'Shopee / TMĐT';
+        return 'Khác';
+      }
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        const modal = document.getElementById('clearAllModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btnCancelClearAll').addEventListener('click', () => {
+        const modal = document.getElementById('clearAllModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('btnConfirmClearAll').addEventListener('click', () => {
+        state.accounts = [];
+        saveAccounts();
+        renderAll();
+        const modal = document.getElementById('clearAllModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Đã xóa toàn bộ danh sách tài khoản');
+      });
+
+      document.getElementById('inputImportCsv').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const rows = parseCsvRows(ev.target.result || '');
+            if (rows.length < 2) {
+              showToast('Tệp CSV trống hoặc không có dữ liệu');
+              return;
+            }
+            const headers = rows[0].map(h => h.trim().toLowerCase());
+            const findCol = (names) => headers.findIndex(h => names.some(n => h.includes(n)));
+
+            const idxName = findCol(['name', 'title', 'tên']);
+            const idxUrl = findCol(['url', 'đường dẫn', 'website']);
+            const idxUser = findCol(['username', 'email', 'login', 'tài khoản', 'sđt']);
+            const idxPass = findCol(['password', 'mật khẩu']);
+            const idxNote = findCol(['note', 'ghi chú']);
+            const idxPlatform = findCol(['nền tảng', 'platform']);
+            const idxWorkspace = findCol(['nhóm', 'workspace']);
+            const idx2fa = findCol(['2fa']);
+
+            const imported = [];
+            for (let i = 1; i < rows.length; i++) {
+              const r = rows[i];
+              const rawName = idxName >= 0 ? (r[idxName] || '').trim() : '';
+              const rawUrl = idxUrl >= 0 ? (r[idxUrl] || '').trim() : '';
+              const rawUser = idxUser >= 0 ? (r[idxUser] || '').trim() : '';
+              const rawPass = idxPass >= 0 ? (r[idxPass] || '') : '';
+              const rawNote = idxNote >= 0 ? (r[idxNote] || '').trim() : '';
+              const rawPlatform = idxPlatform >= 0 ? (r[idxPlatform] || '').trim() : '';
+              const rawWorkspace = idxWorkspace >= 0 ? (r[idxWorkspace] || '').trim() : '';
+              const raw2fa = idx2fa >= 0 ? (r[idx2fa] || '').trim().toLowerCase() : '';
+
+              if (!rawName && !rawUser && !rawUrl) continue;
+              const platform = (rawPlatform && PLATFORM_META[rawPlatform]) ? rawPlatform : detectPlatform(rawName, rawUrl);
+              imported.push({
+                id: 'acc_csv_' + Date.now() + '_' + i,
+                platform: platform,
+                name: rawName || rawUrl || rawUser || 'Tài khoản nhập từ CSV',
+                handle: '',
+                email: rawUser || 'Chưa rõ tài khoản',
+                password: rawPass,
+                url: rawUrl,
+                workspace: rawWorkspace || 'Cá nhân',
+                has2fa: raw2fa === 'có' || raw2fa === 'true' || raw2fa === '1',
+                notes: rawNote
+              });
+            }
+
+            if (imported.length === 0) {
+              showToast('Không tìm thấy tài khoản hợp lệ trong tệp CSV');
+              return;
+            }
+            pendingCsvAccounts = imported;
+            document.getElementById('csvImportSummary').textContent = `Tìm thấy ${imported.length} tài khoản trong tệp CSV. Bạn muốn thay thế dữ liệu cũ hay gộp thêm?`;
+            const modal = document.getElementById('csvImportModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          } catch (err) {
+            showToast('Không đọc được tệp CSV');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      function closeCsvModal() {
+        const modal = document.getElementById('csvImportModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingCsvAccounts = [];
+      }
+      document.getElementById('btnCancelCsvImport').addEventListener('click', closeCsvModal);
+      document.getElementById('btnCsvAppend').addEventListener('click', () => {
+        const count = pendingCsvAccounts.length;
+        state.accounts = [...pendingCsvAccounts, ...state.accounts];
+        saveAccounts();
+        renderAll();
+        closeCsvModal();
+        showToast('Đã gộp thêm ' + count + ' tài khoản từ CSV');
+      });
+      document.getElementById('btnCsvReplace').addEventListener('click', () => {
+        const count = pendingCsvAccounts.length;
+        state.accounts = [...pendingCsvAccounts];
+        saveAccounts();
+        renderAll();
+        closeCsvModal();
+        showToast('Đã thay thế bằng ' + count + ' tài khoản từ CSV');
       });
 
       document.getElementById('inputImportJson').addEventListener('change', (e) => {
